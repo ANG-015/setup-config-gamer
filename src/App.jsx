@@ -137,10 +137,31 @@ export default function App() {
       ];
     }
 
+    // --- AQUÍ ESTÁ LA MAGIA: ENVIAMOS LOS DATOS A CLOUDFLARE ---
+    const precioFormateado = `$${basePrice.toLocaleString('es-MX')}`;
+    
+    fetch('https://mi-microservicio.proyecto-angel.workers.dev', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        zona: answers['sec-1'],
+        presupuesto: answers['sec-2'],
+        software: answers['sec-3'],
+        estetica: answers['sec-4'],
+        hardware: answers['sec-5'],
+        setup_name: setupName,
+        precio: precioFormateado
+      })
+    })
+    .then(res => res.json())
+    .then(data => console.log("Cotización guardada en Neon:", data))
+    .catch(error => console.error("Error al guardar cotización:", error));
+    // -----------------------------------------------------------
+
     setResultData({
       isError: false,
       title: setupName,
-      price: `$${basePrice.toLocaleString('es-MX')}`,
+      price: precioFormateado,
       specs: specs
     });
   };
